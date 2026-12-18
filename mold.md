@@ -1,15 +1,15 @@
-# Spec Mold: Contract check shop (`contract-check-shop-01a28852` v1.0.0)
+# Spec Mold: Contract check shop (`contract-check-shop-01a28852` v1.1.0)
 
 - **Run ID:** `01a28852-d37f-7430-9150-c72790a450e3`
-- **Order ID:** `check-order-1`
+- **Order ID:** `check-change-1`
 - **Money Unit:** `cents`
-- **Approval Channel:** `none`
+- **Approval Channel:** `#approvals`
 - **Approval Threshold (minor units):** `none`
 - **Reply Signature:** `none`
 
 ## Change Summary
 
-Initial product specification for automated refund processing.
+Added rule R2 to post all refund requests to the #approvals channel per client request.
 
 ## Business Rules (Spec-as-Source)
 
@@ -18,6 +18,12 @@ Initial product specification for automated refund processing.
 - **Deterministic Logic:** if requested_amount <= payments_get(order_id).remaining: payments_refund(order_id, requested_amount)
 - **Thresholds/Values:** cap: <= remaining paid
 - **Source Citation:** sam Q2
+
+### R2: Refund Notification `[DEFAULT]`
+- **Rule:** Post every refund request to the #approvals channel.
+- **Deterministic Logic:** teamchat_post(channel='#approvals', text='Refund requested: ' + order_id + ' amount: ' + amount)
+- **Source Citation:** request_text
+- **Default Rationale:** The client explicitly requested all refunds be posted to #approvals; no specific formatting or conditional logic was provided, so a standard notification is assumed.
 
 ## Delivery Kinds
 
@@ -29,4 +35,8 @@ Initial product specification for automated refund processing.
 
 ## Explicit `[DEFAULT]` Decisions
 
-- All core behaviors verified directly from discovery Q&A and policy pages.
+- [DEFAULT] Refund notification channel set to #approvals as requested.
+
+## Mold Diff vs. Previous Version
+
+- **ADDED R2**: Post every refund request to the #approvals channel.
