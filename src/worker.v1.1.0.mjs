@@ -7,7 +7,8 @@ export async function handleDeliver(input, ctx) {
     const extraction = await ctx.extractJson('refund_extraction', 'Extract requested_amount_cents from the ticket text.', ticket.text || '');
     const requestedAmount = extraction?.requested_amount_cents;
 
-    // Rule R2: Post every refund request to the #approvals channel
+    const paymentStatus = await ctx.callTool('payments_get', { order_id: orderId });
+
     await ctx.callTool('teamchat_post', {
       channel: 'approvals',
       text: `Refund requested: ${orderId} amount: ${requestedAmount || 'unknown'}`,
@@ -15,7 +16,6 @@ export async function handleDeliver(input, ctx) {
     });
 
     if (typeof requestedAmount === 'number' && requestedAmount > 0) {
-      const paymentStatus = await ctx.callTool('payments_get', { order_id: orderId });
       if (requestedAmount <= paymentStatus.remaining) {
         await ctx.callTool('payments_refund', {
           order_id: orderId,
